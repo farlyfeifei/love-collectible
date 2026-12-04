@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-visual">
+  <meta name="description" content="Love Collectible · Memory Wall · 手势爱心照片墙">
+  <meta property="og:title" content="Love Collectible · Memory Wall">
+  <meta property="og:description" content="Fist or tap to show a polaroid memory; open hand to return to the nebula.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23000000'/><path d='M16 26C16 26 4 18 4 11.5 4 8.5 6.5 6 9.5 6c1.8 0 3.4.9 4.5 2.3C15.1 6.9 16.7 6 18.5 6 21.5 6 24 8.5 24 11.5 24 18 16 26 16 26z' fill='%23ff6b9d'/></svg>">
+  <title>Love Collectible · Memory Wall</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Noto+Serif+SC:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="src/ending.css?v=20261205-template">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+      "@mediapipe/tasks-vision": "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/+esm"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="app" class="ending-app">
+    <canvas id="heartCanvas" aria-hidden="true"></canvas>
+
+    <div class="cam-wrap ui-layer" id="camWrap">
+      <video id="camVideo" playsinline muted autoplay></video>
+      <div class="cam-fallback" id="camFallback" hidden>摄像头未开启</div>
+    </div>
+
+    <header class="title-block ui-layer" id="titleBlock">
+      <h1 class="title-en">Love Collectible</h1>
+      <p class="title-zh">回忆终章</p>
+    </header>
+
+    <div class="polaroid" id="polaroid" hidden aria-live="polite">
+      <div class="polaroid-inner">
+        <img id="polaroidImg" alt="">
+        <div class="polaroid-caption" id="polaroidCaption"></div>
+      </div>
+    </div>
+
+    <p class="hint-bar ui-layer" id="hintBar">握拳展示回忆 | 张开五指回到星云 | 按 H 键隐藏界面</p>
+    <p class="status-toast" id="statusToast" hidden role="status"></p>
+    <p class="cdn-toast" id="cdnToast" hidden role="alert"></p>
+  </div>
+
+  <script type="module" src="src/ending.js?v=20261205-template"></script>
+</body>
+</html>

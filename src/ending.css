@@ -1,0 +1,234 @@
+/* 爱心照片墙终章 — 黑底星空 + 粒子爱心 + 拍立得 + 摄像头预览 */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  color: #fff;
+  font-family: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.ending-app {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 100dvh;
+  background: #000;
+}
+
+#heartCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+}
+
+.ui-layer {
+  transition: opacity 0.35s ease, visibility 0.35s ease;
+}
+
+.ending-app.ui-hidden .ui-layer {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.cam-wrap {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  left: max(12px, env(safe-area-inset-left));
+  z-index: 5;
+  width: min(168px, 28vw);
+  aspect-ratio: 4 / 3;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(0, 0, 0, 0.55);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+}
+
+#camVideo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+  display: block;
+  background: #111;
+}
+
+.cam-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.35;
+  color: rgba(255, 220, 230, 0.85);
+  background: rgba(20, 8, 12, 0.72);
+}
+
+.title-block {
+  position: absolute;
+  top: max(18px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  text-align: center;
+  pointer-events: none;
+  width: min(92vw, 720px);
+}
+
+.title-en {
+  margin: 0;
+  font-family: "Great Vibes", "Segoe Script", "Apple Chancery", cursive;
+  font-weight: 400;
+  font-size: clamp(2.1rem, 6.5vw, 3.4rem);
+  letter-spacing: 0.01em;
+  color: #f3c2d4;
+  text-shadow:
+    0 0 8px rgba(255, 140, 180, 0.35),
+    0 1px 6px rgba(0, 0, 0, 0.7);
+  line-height: 1.1;
+}
+
+.title-zh {
+  margin: 0.15em 0 0;
+  font-family: "Noto Serif SC", "PingFang SC", serif;
+  font-size: clamp(0.95rem, 2.8vw, 1.28rem);
+  font-weight: 400;
+  letter-spacing: 0.22em;
+  color: rgba(255, 236, 242, 0.94);
+  text-shadow: 0 0 12px rgba(255, 100, 150, 0.5), 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+
+.hint-bar {
+  position: absolute;
+  left: 50%;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 4;
+  margin: 0;
+  width: min(96vw, 720px);
+  text-align: center;
+  font-size: clamp(0.68rem, 2.1vw, 0.86rem);
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.72);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .hint-bar {
+    white-space: normal;
+    line-height: 1.45;
+    padding: 0 10px;
+  }
+  .cam-wrap {
+    width: min(120px, 32vw);
+  }
+}
+
+.polaroid {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 6;
+  transform: translate(-50%, -50%) scale(0.86);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.38s ease,
+    transform 0.42s cubic-bezier(0.22, 1.15, 0.36, 1);
+}
+
+.polaroid.show {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.polaroid-inner {
+  width: min(42vw, 280px);
+  background: #f7f4ef;
+  padding: 10px 10px 0;
+  border-radius: 2px;
+  box-shadow:
+    0 12px 40px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.polaroid-inner img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  background: #1a1210;
+}
+
+.polaroid-caption {
+  margin: 0 -10px;
+  margin-top: 10px;
+  padding: 10px 12px 12px;
+  background: #c62828;
+  color: #fff;
+  font-size: clamp(0.78rem, 2.4vw, 0.95rem);
+  line-height: 1.35;
+  text-align: center;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  word-break: break-word;
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .polaroid-inner {
+    width: min(28vw, 220px);
+  }
+  .title-block {
+    top: 8px;
+  }
+  .title-en {
+    font-size: clamp(1.2rem, 4vw, 2rem);
+  }
+}
+
+.status-toast,
+.cdn-toast {
+  position: absolute;
+  left: 50%;
+  bottom: max(52px, calc(env(safe-area-inset-bottom) + 42px));
+  transform: translateX(-50%);
+  z-index: 8;
+  margin: 0;
+  max-width: min(90vw, 420px);
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(28, 10, 16, 0.82);
+  border: 1px solid rgba(255, 140, 170, 0.35);
+  color: rgba(255, 235, 240, 0.95);
+  font-size: 0.82rem;
+  line-height: 1.4;
+  text-align: center;
+  backdrop-filter: blur(6px);
+}
+
+.cdn-toast {
+  bottom: auto;
+  top: 50%;
+  background: rgba(40, 8, 12, 0.9);
+}

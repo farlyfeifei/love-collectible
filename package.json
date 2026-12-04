@@ -1,0 +1,28 @@
+{
+  "name": "love-collectible",
+  "version": "1.0.0",
+  "description": "Zero-dependency photo-card pack tear, drag-to-match stories, and a heart-wall ending. Swap in your own photos to customize.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "keywords": [
+    "photo-card",
+    "booster-pack",
+    "interactive-design",
+    "css-3d",
+    "web-audio-api",
+    "zero-dependency",
+    "love-collectible"
+  ],
+  "author": "farlyfeifei",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/farlyfeifei/love-collectible.git"
+  },
+  "homepage": "https://github.com/farlyfeifei/love-collectible",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

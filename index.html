@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-CN" data-studio-light="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-visual">
+  <meta name="description" content="Zero-dependency photo-card pack tear, drag-to-match story, and heart-wall ending. Swap in your own photos to customize.">
+  <meta property="og:title" content="Love Collectible · 纪念照片抽卡">
+  <meta property="og:description" content="纯原生网页拆包交互：撕开卡包、翻开照片、拖拽配对故事，通关后进入爱心粒子墙。">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230d1511'/><path d='M16 4 19.2 12.8 28 16 19.2 19.2 16 28 12.8 19.2 4 16 12.8 12.8Z' fill='%2332ad62'/></svg>">
+  <title>Love Collectible · 纪念照片抽卡</title>
+  <link rel="stylesheet" href="src/styles.css?v=20261205-template">
+</head>
+<body>
+  <h1 class="sr-only">Love Collectible 纪念照片抽卡体验</h1>
+
+
+  <!-- 高罕出货横幅 -->
+  <div class="pull-banner" id="pullBanner" aria-live="polite" hidden>
+    <span class="banner-kicker" id="bannerKicker">PRISM ARCHIVE</span>
+    <strong class="banner-title" id="bannerTitle">欧皇全闪包降临</strong>
+  </div>
+
+  <!-- 建筑光学玻璃三维舞台 -->
+  <main class="stage" id="stage">
+    <div class="stage-backdrop" aria-hidden="true">
+      <img
+        class="stage-backdrop-img"
+        id="stageBackdropImg"
+        src="assets/backgrounds/journal.jpg?v=20261205-template"
+        width="1920"
+        height="1080"
+        alt=""
+        fetchpriority="high"
+        decoding="async"
+      >
+    </div>
+    <i class="stage-spotlight" aria-hidden="true"></i>
+    <i class="stage-grain" aria-hidden="true"></i>
+    <i class="pack-aura" id="packAura" aria-hidden="true"></i>
+    <i class="ground-shadow" id="groundShadow" aria-hidden="true"></i>
+
+    <div class="match-layer" id="matchLayer" hidden>
+      <div class="match-bg-wrap" aria-hidden="true">
+        <img
+          class="match-bg-img"
+          id="matchBgImg"
+          src="assets/backgrounds/journal.jpg?v=20261205-template"
+          alt=""
+          decoding="async"
+        >
+      </div>
+      <div class="match-rail-veil" aria-hidden="true"></div>
+      <div class="match-board" id="matchBoard"></div>
+    </div>
+
+    <div class="scene" id="scene">
+      <!-- 袋口内侧彩虹光流层 -->
+      <div class="jet-anchor" id="jetAnchor" aria-hidden="true">
+        <svg class="light-jet" id="lightJet" viewBox="0 0 100 76"></svg>
+      </div>
+
+      <!-- 立体镀铝复合膜补充包 -->
+      <div class="pack" id="pack">
+        <div class="pouch-face front" aria-hidden="true">
+          <span class="tear-label" id="tearLabel">◀ TEAR SEAL ⟶</span>
+          <i class="tear-guide"></i>
+          <span class="lip-shadow"><i class="foil-lip" id="bodyLip"></i></span>
+
+          <img
+            class="pack-cover-art"
+            id="packCoverArt"
+            src="assets/pack/cover.jpg?v=20261205-template"
+            width="864"
+            height="1152"
+            alt="Demo pack cover"
+            decoding="async"
+          >
+
+          <div class="pouch-foil-frame">
+            <div class="pouch-header">
+              <b class="brand-mark" id="brandLogo">LOVE COLLECTIBLE</b>
+              <span class="edition-tag" id="editionTag" hidden></span>
+            </div>
+            <i class="pouch-halo-ring" hidden></i>
+          </div>
+
+          <div class="mascot-slot" id="mascotSlot" hidden></div>
+
+          <div class="pouch-footer">
+            <div class="pouch-foot-row">
+              <span class="pack-foot left" id="footLeft">S00 // PAST</span>
+              <span class="pack-foot right" id="footRight">4 PHOTO CARDS</span>
+            </div>
+            <span class="pack-micro-spec" id="microSpec">MEMORY EDITION · FOUR PHOTO CARDS</span>
+          </div>
+        </div>
+
+        <div class="pouch-face back" aria-hidden="true">
+          <i class="back-fin"></i>
+          <div class="back-print-box">
+            <b class="brand-mark back-mark" id="backLogo">LOVE COLLECTIBLE</b>
+            <p class="back-blurb" id="backBlurb">12 Archival Sprites<br>Holo Foil or Higher Guaranteed</p>
+            <span class="back-spec" id="backSpec">AUTHENTIC MYLAR FOIL PACK · LOT 2026-S01</span>
+          </div>
+          <i class="back-barcode"></i>
+        </div>
+
+        <!-- 12 段可弯曲撕条容器 -->
+        <div class="tear-flap" id="tearFlap" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <!-- 二维撕包热区：放在 3D scene 之外，避免桌面鼠标在 preserve-3d 里点不中 -->
+    <button
+      class="grab-zone"
+      id="grabZone"
+      type="button"
+      aria-label="补充包（含 4 张纪念照片卡）。按住顶部封口横向拖动撕开包装，或直接点击拆包。"
+    ></button>
+
+    <!-- 纸屑、撕口火花与翻牌冲击波画布 -->
+    <canvas class="confetti-canvas" id="confettiCanvas" aria-hidden="true"></canvas>
+
+    <div class="match-fx" id="matchFx" aria-hidden="true">
+      <div class="bingo-word" id="bingoWord" hidden>Bingo</div>
+      <section class="story-panel" id="storyPanel" hidden>
+        <p class="story-kicker">Demo Act 0</p>
+        <div class="story-body"></div>
+      </section>
+      <p class="match-hint" id="matchHint" hidden></p>
+    </div>
+  </main>
+  <button class="match-skip-btn" id="matchSkipBtn" type="button" hidden>跳过</button>
+
+  <!-- 底部手势轻提示与一体化精密控制台 -->
+  <div class="bottom-chrome">
+    <p class="gesture-hint" id="gestureHint">双击卡包撕开</p>
+
+    <footer class="console-dock" id="controlConsole" aria-label="抽卡与图鉴控制台">
+      <button class="console-item binder-trigger" id="binderBtn" type="button" aria-haspopup="dialog" aria-controls="binderModal" hidden>
+        <svg class="binder-icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+          <rect x="3" y="2.5" width="14" height="15" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M6.8 2.5v15M10.2 7.2h3.8M10.2 10.4h2.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+        <span class="console-meta">
+          <span class="console-kicker">典藏册</span>
+          <strong class="console-val" id="binderCount">0 / 4</strong>
+        </span>
+        <i class="binder-bar" aria-hidden="true"><i id="binderFill"></i></i>
+      </button>
+
+      <i class="console-sep pity-sep" aria-hidden="true" hidden></i>
+
+      <div class="console-item pity-meter" id="pityBadge" aria-live="polite" hidden>
+        <span class="pity-pips" aria-hidden="true">
+          <i class="pity-pip active"></i>
+          <i class="pity-pip"></i>
+          <i class="pity-pip"></i>
+        </span>
+        <span class="console-meta">
+          <span class="console-kicker">高罕保底</span>
+          <strong class="console-val" id="pityText">3 包内必金</strong>
+        </span>
+      </div>
+
+      <i class="console-sep" aria-hidden="true"></i>
+
+      <div class="console-actions" id="actionDock">
+        <button class="dock-btn secondary" id="shakeBtn" type="button" hidden>摇包验包</button>
+        <button class="dock-btn primary" id="flipAllBtn" type="button" hidden>一键翻开</button>
+      </div>
+
+      <i class="console-sep luck-sep" aria-hidden="true" hidden></i>
+
+      <button class="console-item luck-switch" id="luckBtn" type="button" aria-pressed="false" title="切换下一包必出全闪欧皇包" hidden>
+        <i class="luck-led" aria-hidden="true"></i>
+        <span class="console-meta">
+          <span class="console-kicker">全闪测试</span>
+          <strong class="console-val" id="luckLabel">欧皇待命</strong>
+        </span>
+      </button>
+    </footer>
+  </div>
+
+  <!-- 4 卡纪念照片典藏册弹窗 -->
+  <div class="binder-modal" id="binderModal" role="dialog" aria-modal="true" aria-labelledby="binderTitle" hidden>
+    <div class="binder-backdrop" id="binderBackdrop"></div>
+    <section class="binder-sheet">
+      <header class="binder-head">
+        <div>
+          <p class="binder-sub" id="binderStatsText">已拆 0 包 · 累计收录 0 张</p>
+          <h2 class="binder-title" id="binderTitle">LOVE COLLECTIBLE · 典藏卡册</h2>
+        </div>
+        <div class="binder-actions">
+          <button class="binder-reset" id="resetBinderBtn" type="button">重置存档</button>
+          <button class="binder-close" id="closeBinderBtn" type="button" aria-label="关闭典藏卡册">关闭</button>
+        </div>
+      </header>
+      <div class="binder-grid" id="binderGrid"></div>
+    </section>
+  </div>
+
+  <button class="next-step-btn" id="nextStepBtn" type="button" hidden>下一步</button>
+  <div class="coming-soon-toast" id="comingSoonToast" hidden role="status">下一包还没开放，先在这里等等吧</div>
+  <i class="shutter-flash" id="shutterFlash" hidden aria-hidden="true"></i>
+
+  <p class="sr-only" id="liveStatus" aria-live="polite"></p>
+
+  <script type="module" src="src/main.js?v=20261205-template"></script>
+</body>
+</html>

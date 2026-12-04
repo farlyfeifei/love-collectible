@@ -1,0 +1,21 @@
+# macOS & Editor
+.DS_Store
+**/.DS_Store
+
+# Dependencies & Temp
+node_modules/
+tmp/
+_raw-*
+*.log
+*.swp
+*~
+
+# Local QA / scratch (keep private photos out of public remotes)
+runs/
+docs/
+project.yaml
+.love-collectible-qa/
+
+# If you replace sample cards with private photos, do not push them:
+# assets/cards/
+# (demo sample-*.jpg placeholders are fine to keep in a public repo)
